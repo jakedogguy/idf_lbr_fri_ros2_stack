@@ -167,10 +167,18 @@
         <origin xyz="0 0 0" rpy="0 0 ${pi}" />
     </xacro:repair_sponge_red>
 
-    <!-- state-only interface for passive sponge joints -->
+    <!-- state-only interface for passive sponge joints; in Gazebo it must use
+         GazeboSimSystem so the real layer compression reaches /joint_states -->
+    <xacro:property name="passive_mode" value="$(arg mode)" />
+    <xacro:if value="${passive_mode in ['gazebo', 'mock']}">
     <ros2_control name="$(arg robot_name)_tool_passive_interface" type="system">
         <hardware>
-            <plugin>mock_components/GenericSystem</plugin>
+            <xacro:if value="${passive_mode == 'gazebo'}">
+                <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+            </xacro:if>
+            <xacro:if value="${passive_mode == 'mock'}">
+                <plugin>mock_components/GenericSystem</plugin>
+            </xacro:if>
         </hardware>
         <joint name="tool_layer1_joint">
             <state_interface name="position">
@@ -188,6 +196,7 @@
             </state_interface>
         </joint>
     </ros2_control>
+    </xacro:if>
 
     <joint name="$(arg robot_name)_joint_ee" type="fixed">
         <parent link="tool_tip" />
