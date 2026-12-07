@@ -103,9 +103,24 @@
     <xacro:macro name="repair_sponge_red" params="name parent *origin
                  layer_radius:=0.045
                  layer_length:=0.006667
-                 layer1_stiffness:=4000.0 layer1_damping:=6.0 layer1_max_compression:=0.001
-                 layer2_stiffness:=2500.0 layer2_damping:=4.0 layer2_max_compression:=0.0015
-                 layer3_stiffness:=1200.0 layer3_damping:=3.0 layer3_max_compression:=0.002">
+                 layer1_stiffness:=4000.0 layer1_damping:=6.0 layer1_max_compression:=0.003
+                 layer2_stiffness:=2500.0 layer2_damping:=4.0 layer2_max_compression:=0.004
+                 layer3_stiffness:=1200.0 layer3_damping:=3.0 layer3_max_compression:=0.006">
+
+      <!-- spring_stiffness in URDF <dynamics> is dropped by the URDF->SDF converter;
+           Gazebo only gets the spring through these joint extensions -->
+      <gazebo reference="${name}_layer1_joint">
+        <springStiffness>${layer1_stiffness}</springStiffness>
+        <springReference>0.0</springReference>
+      </gazebo>
+      <gazebo reference="${name}_layer2_joint">
+        <springStiffness>${layer2_stiffness}</springStiffness>
+        <springReference>0.0</springReference>
+      </gazebo>
+      <gazebo reference="${name}_layer3_joint">
+        <springStiffness>${layer3_stiffness}</springStiffness>
+        <springReference>0.0</springReference>
+      </gazebo>
 
       <joint name="${name}_sponge_joint" type="fixed">
         <xacro:insert_block name="origin" />
